@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadForge — All-in-One Lead Engine</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#0A66C2;--primary-dark:#004182;--success:#057642;--warning:#F5A623;--danger:#CC1016;--bg:#F0F4F8;--card:#FFFFFF;--text:#1A1A2E;--text2:#6B7280;--border:#E2E8F0;--shadow:0 1px 3px rgba(0,0,0,.08)}
+body{font-family:-apple-system,system-ui,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.container{max-width:1440px;margin:0 auto;padding:20px}
+
+/* Header */
+header{background:var(--card);border-bottom:1px solid var(--border);padding:0;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-size:20px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:10px;letter-spacing:-.5px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary),#4A90D9);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800}
+.header-status{display:flex;align-items:center;gap:12px;font-size:13px}
+#apiStatus{padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600}
+.status-ok{background:#E8F5E9;color:var(--success)}
+.status-err{background:#FFEBEE;color:var(--danger)}
+
+/* Tabs */
+.tab-bar{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--border);background:var(--card);border-radius:10px 10px 0 0;padding:0 8px;overflow-x:auto}
+.tab{padding:12px 18px;background:none;border:none;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit;position:relative;white-space:nowrap;transition:color .15s}
+.tab:hover{color:var(--primary)}
+.tab.active{color:var(--primary)}
+.tab.active::after{content:'';position:absolute;bottom:-2px;left:8px;right:8px;height:2px;background:var(--primary);border-radius:2px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Cards */
+.card{background:var(--card);border-radius:10px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card-title .actions{display:flex;gap:8px}
+
+/* Stats */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow)}
+.stat-val{font-size:28px;font-weight:800;color:var(--primary);line-height:1.2}
+.stat-lbl{font-size:13px;color:var(--text2);margin-top:2px}
+.stat-sub{font-size:12px;color:var(--text2);margin-top:4px}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;background:var(--card)}
+td{padding:9px 12px;border-bottom:1px solid var(--border)}
+tr:hover{background:#F8FAFE}
+tr.selected{background:#EEF4FF}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.bg-green{background:#E8F5E9;color:var(--success)}
+.bg-red{background:#FFEBEE;color:var(--danger)}
+.bg-blue{background:#E3F2FD;color:var(--primary)}
+.bg-yellow{background:#FFF4E5;color:#E65100}
+.bg-gray{background:#F3F4F6;color:#6B7280}
+
+/* Forms */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:0}
+.form-group{margin-bottom:14px}
+.form-group.half{display:inline-block;width:calc(50% - 7px);margin-right:14px}
+.form-group.half:nth-child(2n){margin-right:0}
+label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px}
+input,textarea,select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--card);transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(10,102,194,.1)}
+
+/* Buttons */
+button{padding:9px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#046a39}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#a80c12}
+.btn-outline{background:transparent;color:var(--text2);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--bg);border-color:var(--text2)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-icon{padding:6px;min-width:32px;justify-content:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Filters */
+.filter-bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-bar input,.filter-bar select{width:auto;min-width:160px;padding:7px 10px;font-size:12px}
+.filter-bar .btn-sm{align-self:stretch}
+
+/* Jobs */
+.job-card{background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.job-progress{color:var(--text2);display:flex;align-items:center;gap:8px}
+
+/* Loader */
+.loader{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-icon{font-size:40px;margin-bottom:10px;opacity:.4}
+.empty-text{font-size:14px;font-weight:600}
+.empty-sub{font-size:12px;margin-top:4px}
+
+/* Toast */
+.toast-container{position:fixed;top:70px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:8px;color:#fff;font-size:13px;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:slideIn .25s ease;max-width:380px}
+.toast-success{background:var(--success)}
+.toast-error{background:var(--danger)}
+.toast-info{background:var(--primary)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s}
+.modal{background:var(--card);border-radius:12px;padding:24px;max-width:560px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Checkbox */
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--primary);margin:0}
+
+/* Group header */
+.group-header{background:var(--bg);font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;margin:4px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.group-header:hover{background:#E8EDF2}
+
+/* Email template */
+.template-preview{background:var(--bg);border-radius:8px;padding:16px;font-size:13px;margin-top:8px;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow-y:auto}
+
+.helper-text{font-size:11px;color:var(--text2);margin-top:3px}
+
+@media(max-width:768px){.container{padding:12px}.form-row{grid-template-columns:1fr}.tab{padding:10px 12px;font-size:12px}.grid{grid-template-columns:1fr 1fr}.filter-bar input,.filter-bar select{min-width:120px}}
+</style>
+</head>
+<body>
+<header>
+<div class="header-inner">
+<div class="logo"><div class="logo-icon">F</div> LeadForge</div>
+<div class="header-status">
+<span id="apiStatus" class="status-err">⏳ Connecting...</span>
+</div>
+</div>
+</header>
+
+<div class="container">
+
+<div class="tab-bar">
+<button class="tab active" data-tab="tab-dashboard">📊 Dashboard</button>
+<button class="tab" data-tab="tab-scrape">🕸️ Scrape</button>
+<button class="tab" data-tab="tab-leads">👤 Lead Pool</button>
+<button class="tab" data-tab="tab-campaigns">✉️ Campaigns</button>
+<button class="tab" data-tab="tab-verify">✅ Verify</button>
+<button class="tab" data-tab="tab-jobs">📋 Activity</button>
+</div>
+
+<!-- ════════════════ DASHBOARD ════════════════ -->
+<div id="tab-dashboard" class="tab-content active">
+<div class="grid" id="statsGrid">
+<div class="stat-card"><div class="stat-val" id="stat-total">—</div><div class="stat-lbl">Total Leads</div><div class="stat-sub" id="stat-total-sub"></div></div>
+<div class="stat-card"><div class="stat-val" id="stat-verified">—</div><div class="stat-lbl">Verified Emails</div><div class="stat-sub" id="stat-verified-sub"></div></div>
+<div class="stat-card"><div class="stat-val" id="stat-companies">—</div><div class="stat-lbl">Companies</div><div class="stat-sub"></div></div>
+<div class="stat-card"><div class="stat-val" id="stat-campaigns">—</div><div class="stat-lbl">Campaigns</div><div class="stat-sub"></div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<div class="card">
+<div class="card-title">Recent Leads <span class="badge bg-blue" id="recentCount">0</span></div>
+<div id="recentLeads"><div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No leads yet</div></div></div>
+</div>
+<div class="card">
+<div class="card-title">Quick Actions</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<button class="btn-primary" onclick="switchTab('tab-scrape')">🕸️ Scrape New Leads</button>
+<button class="btn-success" onclick="switchTab('tab-leads')">👤 Browse Lead Pool</button>
+<button class="btn-outline" onclick="switchTab('tab-campaigns')">✉️ Create Campaign</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ════════════════ SCRAPE ════════════════ -->
+<div id="tab-scrape" class="tab-content">
+<div class="card">
+<div class="card-title">🕸️ Run Scraper</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>Platform</label>
+<select id="scrapePlatform">
+<option value="linkedin">LinkedIn — B2B Leads</option>
+<option value="instagram">Instagram — Influencer Profiles</option>
+<option value="google">Google — Custom Web Search</option>
+</select>
+</div>
+<div class="form-group">
+<label>Search Query</label>
+<input type="text" id="scrapeQuery" placeholder="e.g. HR managers at SaaS companies Bangalore" required>
+</div>
+</div>
+
+<div id="scrapeLinkedInOpts">
+<div class="form-row">
+<div class="form-group">
+<label>Campaign Name</label>
+<input type="text" id="scrapeCampaign" placeholder="e.g. Q3 Outreach Bangalore">
+</div>
+<div class="form-group">
+<label>Max Results</label>
+<input type="number" id="scrapeMax" value="30" min="5" max="200">
+</div>
+</div>
+</div>
+
+<div id="scrapeInstagramOpts" style="display:none">
+<div class="form-row">
+<div class="form-group">
+<label>Topic / Niche</label>
+<input type="text" id="scrapeInstaTopic" placeholder="e.g. fitness, food blogger, yoga">
+</div>
+<div class="form-group">
+<label>Location</label>
+<input type="text" id="scrapeInstaLocation" placeholder="e.g. bangalore, mumbai">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>Min Followers</label>
+<input type="number" id="scrapeInstaMin" value="1000" min="0">
+</div>
+<div class="form-group">
+<label>Max Profiles</label>
+<input type="number" id="scrapeInstaMax" value="50" min="5">
+</div>
+</div>
+</div>
+
+<div id="scrapeGoogleOpts" style="display:none">
+<div class="form-group">
+<label>Search Query <span class="helper-text">(use site:linkedin.com to find LinkedIn profiles)</span></label>
+<input type="text" id="scrapeGoogleQuery" placeholder="e.g. site:linkedin.com/in CEO fintech startup">
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>Max Results</label>
+<input type="number" id="scrapeGoogleMax" value="30" min="5">
+</div>
+<div class="form-group">
+<label>Extract Emails</label>
+<select id="scrapeGoogleExtract">
+<option value="true">Yes — find & verify emails</option>
+<option value="false">No — urls only</option>
+</select>
+</div>
+</div>
+</div>
+
+<button class="btn-primary" onclick="startScrape()" id="scrapeBtn">🚀 Start Scraping</button>
+<div id="scrapeStatus" style="margin-top:14px"></div>
+</div>
+</div>
+
+<!-- ════════════════ LEAD POOL ════════════════ -->
+<div id="tab-leads" class="tab-content">
+<div class="card">
+<div class="card-title">
+<span>👤 Lead Pool</span>
+<div class="actions">
+<button class="btn-sm btn-outline" onclick="loadLeads()">🔄 Refresh</button>
+<button class="btn-sm btn-primary" onclick="exportSelectedCSV()">⬇ Export Selected</button>
+</div>
+</div>
+
+<div class="filter-bar">
+<input type="text" id="leadSearch" placeholder="Search name, company, email..." oninput="debounceLoad()">
+<select id="leadSource" onchange="loadLeads()">
+<option value="">All Sources</option>
+<option value="linkedin">LinkedIn</option>
+<option value="instagram">Instagram</option>
+<option value="google">Google</option>
+</select>
+<select id="leadVerified" onchange="loadLeads()">
+<option value="all">All Status</option>
+<option value="verified">Verified Email</option>
+<option value="unverified">No Email</option>
+</select>
+<select id="leadQuery" onchange="loadLeads()"><option value="">All Queries</option></select>
+<select id="leadGroupBy" onchange="loadLeads()">
+<option value="">No Grouping</option>
+<option value="search_query">Group by Query</option>
+<option value="source">Group by Source</option>
+<option value="date">Group by Date</option>
+</select>
+<span style="font-size:12px;color:var(--text2)" id="leadCount"></span>
+</div>
+
+<div id="leadsToolbar" style="display:none;margin-bottom:10px;padding:8px 12px;background:#EEF4FF;border-radius:8px;font-size:13px">
+<span id="selectedCount">0 selected</span>
+<button class="btn-sm btn-primary" style="margin-left:10px" onclick="verifySelectedLeads()">✅ Verify Selected</button>
+<button class="btn-sm btn-success" style="margin-left:6px" onclick="sendSelectedToCampaign()">✉️ Send Email</button>
+<button class="btn-sm btn-outline" style="margin-left:6px" onclick="clearSelection()">Clear</button>
+</div>
+
+<div id="leadsTable"><div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Loading leads...</div></div></div>
+</div>
+</div>
+
+<!-- ════════════════ CAMPAIGNS ════════════════ -->
+<div id="tab-campaigns" class="tab-content">
+<div class="card">
+<div class="card-title">
+<span>✉️ Email Campaigns</span>
+<div class="actions">
+<button class="btn-sm btn-primary" onclick="showNewCampaignForm()">+ New Campaign</button>
+</div>
+</div>
+<div id="campaignsList"><div class="empty"><div class="empty-icon">✉️</div><div class="empty-text">No campaigns yet</div></div></div>
+</div>
+
+<div id="campaignForm" style="display:none">
+<div class="card">
+<div class="card-title" id="campaignFormTitle">New Email Campaign</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>Campaign Name</label>
+<input type="text" id="campName" placeholder="e.g. Q3 Outreach">
+</div>
+<div class="form-group">
+<label>From Name</label>
+<input type="text" id="campFrom" placeholder="Your Name">
+</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>Subject</label>
+<input type="text" id="campSubject" placeholder="Hi {{name}}, wanted to connect">
+</div>
+<div class="form-group">
+<label>Reply-To</label>
+<input type="email" id="campReplyTo" placeholder="you@company.com">
+</div>
+</div>
+
+<div class="form-group">
+<label>HTML Body <span class="helper-text">Use {{name}}, {{company}}, {{email}} as placeholders</span></label>
+<textarea id="campBody" rows="8" placeholder="<p>Hi {{name}},</p><p>I saw you work at {{company}}...</p>"></textarea>
+</div>
+<div style="margin-top:6px;display:flex;gap:8px">
+<button class="btn-sm btn-outline" onclick="fillTemplate('introduction')">📋 Intro Template</button>
+<button class="btn-sm btn-outline" onclick="fillTemplate('followup')">📋 Follow-up Template</button>
+</div>
+<div id="templatePreview" class="template-preview" style="display:none;margin-top:10px"></div>
+
+<div class="card" style="box-shadow:none;border:1.5px solid var(--border);margin-top:14px">
+<div class="card-title">Select Recipients</div>
+<div class="filter-bar" style="margin-bottom:10px">
+<select id="campRecipientType" onchange="toggleCampRecipientType()">
+<option value="all_verified">All Verified Leads</option>
+<option value="by_query">By Search Query</option>
+<option value="by_source">By Source</option>
+<option value="selected">Selected Leads from Pool</option>
+</select>
+<select id="campQueryFilter" style="display:none"><option value="">Select query...</option></select>
+<select id="campSourceFilter" style="display:none">
+<option value="linkedin">LinkedIn</option>
+<option value="instagram">Instagram</option>
+<option value="google">Google</option>
+</select>
+</div>
+<div id="campRecipientCount" style="font-size:12px;color:var(--text2)">No recipients selected yet</div>
+</div>
+
+<div style="display:flex;gap:10px;margin-top:16px">
+<button class="btn-success" onclick="sendCampaign()" id="sendCampBtn">✉️ Send Campaign</button>
+<button class="btn-outline" onclick="cancelCampaignForm()">Cancel</button>
+</div>
+<div id="campStatus" style="margin-top:12px"></div>
+</div>
+</div>
+</div>
+
+<!-- ════════════════ VERIFY ════════════════ -->
+<div id="tab-verify" class="tab-content">
+<div class="grid" id="verifyStatsGrid" style="display:none">
+<div class="stat-card"><div class="stat-val" id="vstat-processed">0</div><div class="stat-lbl">Processed</div></div>
+<div class="stat-card"><div class="stat-val" id="vstat-verified" style="color:var(--success)">0</div><div class="stat-lbl">Verified</div></div>
+<div class="stat-card"><div class="stat-val" id="vstat-failed" style="color:var(--danger)">0</div><div class="stat-lbl">Invalid</div></div>
+<div class="stat-card"><div class="stat-val" id="vstat-remaining">0</div><div class="stat-lbl">Remaining</div></div>
+</div>
+
+<div class="card">
+<div class="card-title">🚀 Background Verification Worker</div>
+<p style="font-size:13px;color:var(--text2);margin-bottom:14px">
+Automatically verify all unverified emails in the database. 
+Next run starts from the last processed ID (<strong>Checkpointing</strong>).
+</p>
+
+<div class="filter-bar" style="margin-bottom:16px; gap:16px">
+    <div style="display:flex; flex-direction:column; gap:4px">
+        <label style="margin:0">Batch Size</label>
+        <input type="number" id="vBatchSize" value="100" style="width:100px">
+    </div>
+    <div style="display:flex; flex-direction:column; gap:4px">
+        <label style="margin:0">Current Checkpoint (ID)</label>
+        <span id="vCheckpointId" style="font-weight:700; padding:8px 0">—</span>
+    </div>
+</div>
+
+<div style="display:flex; gap:10px">
+    <button class="btn-primary" onclick="startBgVerify()" id="vStartBtn">▶ Start Worker</button>
+    <button class="btn-danger" onclick="stopBgVerify()" id="vStopBtn" disabled>⏹ Stop</button>
+    <button class="btn-outline" onclick="resetCheckpoint()">🔄 Reset Checkpoint</button>
+</div>
+
+<div id="vWorkerStatus" style="margin-top:16px"></div>
+</div>
+
+<div class="card">
+<div class="card-title">✅ Manual Bulk Verification</div>
+<div class="form-group">
+<label>Paste emails (one per line, or comma-separated)</label>
+<textarea id="verifyEmailsInput" rows="6" placeholder="john@company.com&#10;jane.smith@startup.io&#10;test@fakedomain.xyz"></textarea>
+</div>
+<div class="filter-bar" style="justify-content:space-between">
+<button class="btn-outline" onclick="verifyEmails()" id="verifyBtn">🔍 Verify These</button>
+<span style="font-size:12px;color:var(--text2)" id="verifySummary"></span>
+</div>
+<div id="verifyResults" style="margin-top:12px"></div>
+</div>
+
+<div class="card">
+<div class="card-title">📦 Selective DB Verify</div>
+<p style="font-size:13px;color:var(--text2);margin-bottom:12px">Run MX + SMTP verification on all leads in the database that have emails.</p>
+<div class="filter-bar" style="justify-content:space-between">
+<button class="btn-outline" onclick="verifyDbLeads()" id="verifyDbBtn">🔍 Run Full Scan</button>
+<span style="font-size:12px;color:var(--text2)" id="verifyDbSummary"></span>
+</div>
+<div id="verifyDbResults" style="margin-top:12px"></div>
+</div>
+</div>
+
+<!-- ════════════════ ACTIVITY ════════════════ -->
+<div id="tab-jobs" class="tab-content">
+<div class="card">
+<div class="card-title">📋 Activity Log</div>
+<div id="jobsList"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No activity yet</div></div></div>
+</div>
+</div>
+
+</div><!-- /container -->
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API = '/api';
+let jobs = {};
+let allLeads = [];
+let selectedLeads = new Set();
+let debounceTimer;
+
+// ── Utilities ───────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+
+function escape(v) { if (!v) return ''; const d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
+
+function toast(msg, type = 'info') {
+    const c = $('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+}
+
+async function api(path, opts = {}) {
+    try {
+        const r = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+        if (!r.ok) { const e = await r.json().catch(() => ({ error: r.statusText })); throw new Error(e.error || r.statusText); }
+        return await r.json();
+    } catch (e) {
+        if (path === '/health') throw e;
+        console.error('API error:', path, e);
+        return null;
+    }
+}
+
+// ── Email Verify ─────────────────────────────────────
+async function verifyEmails() {
+    const input = $('verifyEmailsInput').value.trim();
+    if (!input) { toast('Paste some emails first', 'error'); return; }
+
+    const emails = input.split(/[\n,]+/).map(e => e.trim()).filter(e => e.includes('@'));
+    if (!emails.length) { toast('No valid emails found', 'error'); return; }
+
+    $('verifyBtn').disabled = true;
+    $('verifyBtn').textContent = '🔍 Verifying...';
+    $('verifyResults').innerHTML = '<div class="job-card"><span>Verifying <span class="loader"></span></span></div>';
+
+    const result = await api('/verify-emails', {
+        method: 'POST',
+        body: JSON.stringify({ emails })
+    });
+
+    $('verifyBtn').disabled = false;
+    $('verifyBtn').textContent = '🔍 Verify Emails';
+
+    if (!result || !result.results) {
+        $('verifyResults').innerHTML = `<div class="job-card">❌ Verification failed: ${result ? result.error : 'Unknown'}</div>`;
+        return;
+    }
+
+    $('verifySummary').textContent = `✅ ${result.valid_count} valid / ❌ ${result.invalid_count} invalid`;
+
+    const rows = result.results.map(r => {
+        const icon = r.valid ? '✅' : '❌';
+        const badge = r.valid ? 'bg-green' : 'bg-red';
+        const mxIcon = r.mx ? '✅' : '❌';
+        const smtpIcon = r.smtp ? '✅' : '❌';
+        const mxDetail = r.mx_reason || (r.mx ? 'mx_found' : 'no_mx');
+        const smtpDetail = r.smtp_reason || (r.valid && !r.smtp ? 'skipped' : '');
+        return `<tr>
+            <td>${escape(r.email)}</td>
+            <td><span class="badge ${badge}">${icon}</span></td>
+            <td>${mxIcon} <span style="font-size:11px;color:var(--text2)">${mxDetail}</span></td>
+            <td>${smtpIcon} <span style="font-size:11px;color:var(--text2)">${smtpDetail}</span></td>
+        </tr>`;
+    }).join('');
+
+    $('verifyResults').innerHTML = `<div class="table-wrap"><table><tr><th>Email</th><th>Status</th><th>MX Check</th><th>SMTP Check</th></tr>${rows}</table></div>`;
+    toast(`Verified ${result.total} emails — ${result.valid_count} valid, ${result.invalid_count} invalid`, result.valid_count > 0 ? 'success' : 'error');
+}
+
+// ── Verify Leads in DB ───────────────────────────────
+async function verifyDbLeads() {
+    const result = await api('/verify-leads-db', { method: 'POST' });
+    if (!result || !result.job_id) {
+        toast('Failed to start verification', 'error');
+        return;
+    }
+    jobs[result.job_id] = { id: result.job_id, status: 'running', type: 'verify_db' };
+
+    $('verifyDbBtn').disabled = true;
+    $('verifyDbBtn').textContent = '⏳ Verifying...';
+    $('verifyDbResults').innerHTML = `<div class="job-card"><span>Job started: <strong>${result.job_id}</strong></span><span class="job-progress">Starting <span class="loader"></span></span></div>`;
+
+    pollDbVerify(result.job_id);
+}
+
+async function pollDbVerify(jobId) {
+    for (let i = 0; i < 600; i++) {
+        const data = await api(`/job-status/${jobId}`);
+        if (!data || !data.job) break;
+        const job = data.job;
+        jobs[jobId] = job;
+
+        if (job.status === 'running') {
+            $('verifyDbResults').innerHTML = `<div class="job-card"><span><strong>${escape(jobId)}</strong></span><span class="job-progress">${escape(job.progress || '')} <span class="loader"></span></span></div>`;
+        }
+
+        if (job.status === 'completed' || job.status === 'failed') {
+            $('verifyDbBtn').disabled = false;
+            $('verifyDbBtn').textContent = '🔍 Verify All in DB';
+
+            if (job.status === 'failed') {
+                $('verifyDbResults').innerHTML = `<div class="job-card">❌ ${escape(job.error || 'Verification failed')}</div>`;
+                toast('Verification failed', 'error');
+                return;
+            }
+
+            const r = job.results || {};
+            $('verifyDbSummary').textContent = `✅ ${r.valid_count || 0} valid / ❌ ${r.invalid_count || 0} invalid (${r.total || 0} total)`;
+
+            if (r.leads && r.leads.length) {
+                const rows = r.leads.map(lead => {
+                    const icon = lead.valid ? '✅' : '❌';
+                    const badge = lead.valid ? 'bg-green' : 'bg-red';
+                    return `<tr>
+                        <td>${escape(lead.name || '—')}</td>
+                        <td>${escape(lead.email)}</td>
+                        <td>${escape(lead.company || '—')}</td>
+                        <td><span class="badge ${badge}">${icon}</span></td>
+                        <td style="font-size:11px;color:var(--text2)">${lead.status}</td>
+                    </tr>`;
+                }).join('');
+                $('verifyDbResults').innerHTML = `<div class="table-wrap"><table><tr><th>Name</th><th>Email</th><th>Company</th><th>Status</th><th>Reason</th></tr>${rows}</table></div>`;
+            } else {
+                $('verifyDbResults').innerHTML = '<div class="job-card">ℹ️ No leads with emails found in database</div>';
+            }
+
+            toast(`Verified ${r.total || 0} leads — ${r.valid_count || 0} valid`, r.valid_count > 0 ? 'success' : 'info');
+            renderJobs();
+            refreshAll();
+            loadLeads();
+            return;
+        }
+        await new Promise(r => setTimeout(r, 2000));
+    }
+    $('verifyDbBtn').disabled = false;
+    $('verifyDbBtn').textContent = '🔍 Verify All in DB';
+}
+
+async function verifySelectedLeads() {
+    const ids = [...selectedLeads];
+    if (ids.length === 0) { toast('Select leads first', 'error'); return; }
+
+    const result = await api('/verify-leads-db', {
+        method: 'POST',
+        body: JSON.stringify({ lead_ids: ids })
+    });
+
+    if (!result || !result.job_id) {
+        toast('Failed to start verification', 'error');
+        return;
+    }
+
+    jobs[result.job_id] = { id: result.job_id, status: 'running', type: 'verify_selected' };
+    $('leadsToolbar').style.display = 'none';
+    $('leadsTable').innerHTML = `<div class="job-card"><span>Verifying ${ids.length} leads... <span class="loader"></span></span></div>`;
+
+    pollSelectedVerify(result.job_id);
+}
+
+async function pollSelectedVerify(jobId) {
+    for (let i = 0; i < 600; i++) {
+        const data = await api(`/job-status/${jobId}`);
+        if (!data || !data.job) break;
+        const job = data.job;
+        jobs[jobId] = job;
+
+        if (job.status === 'completed' || job.status === 'failed') {
+            selectedLeads.clear();
+            if (job.status === 'failed') {
+                $('leadsTable').innerHTML = `<div class="job-card">❌ ${escape(job.error || 'Verification failed')}</div>`;
+                toast('Verification failed', 'error');
+            } else {
+                const r = job.results || {};
+                toast(`Verified ${r.total || 0} leads — ${r.valid_count || 0} valid`, r.valid_count > 0 ? 'success' : 'info');
+            }
+            renderJobs();
+            refreshAll();
+            loadLeads();
+            return;
+        }
+        await new Promise(r => setTimeout(r, 1500));
+    }
+}
+
+// ── Background Verify ────────────────────────────────
+let verifyPollingInterval;
+
+async function refreshVerifyState() {
+    const data = await api('/email-verification-state');
+    if (!data || !data.state) return;
+    
+    const s = data.state;
+    $('vCheckpointId').textContent = s.last_id || '0';
+    $('vstat-processed').textContent = (s.processed || 0).toLocaleString();
+    $('vstat-verified').textContent = (s.verified || 0).toLocaleString();
+    $('vstat-failed').textContent = (s.failed || 0).toLocaleString();
+    $('vstat-remaining').textContent = (s.remaining_after_checkpoint || 0).toLocaleString();
+    
+    if (s.status === 'running' || s.status === 'stopping') {
+        $('verifyStatsGrid').style.display = 'grid';
+        $('vStartBtn').disabled = true;
+        $('vStartBtn').textContent = '⏳ Worker Running...';
+        $('vStopBtn').disabled = s.status === 'stopping';
+        $('vStopBtn').textContent = s.status === 'stopping' ? '🛑 Stopping...' : 'Stop Worker';
+        
+        $('vWorkerStatus').innerHTML = `<div class="job-card">
+            <span><strong>Worker Active</strong></span>
+            <span class="job-progress">Processing ID > ${s.last_id} <span class="loader"></span></span>
+        </div>`;
+        
+        if (!verifyPollingInterval) {
+            verifyPollingInterval = setInterval(refreshVerifyState, 2000);
+        }
+    } else {
+        $('vStartBtn').disabled = false;
+        $('vStartBtn').textContent = '▶ Start Worker';
+        $('vStopBtn').disabled = true;
+        $('vStopBtn').textContent = 'Stop';
+        
+        if (s.status === 'completed' || s.status === 'stopped' || s.status === 'failed') {
+             $('vWorkerStatus').innerHTML = `<div class="job-card">
+                <span>Status: <strong>${s.status.toUpperCase()}</strong></span>
+                <span class="job-progress">${s.processed} processed, ${s.verified} verified</span>
+            </div>`;
+        } else {
+            $('vWorkerStatus').innerHTML = '';
+        }
+        
+        if (verifyPollingInterval && s.status !== 'running') {
+            clearInterval(verifyPollingInterval);
+            verifyPollingInterval = null;
+        }
+    }
+}
+
+async function startBgVerify() {
+    const batchSize = parseInt($('vBatchSize').value) || 100;
+    const result = await api('/verify-leads-background', {
+        method: 'POST',
+        body: JSON.stringify({ batch_size: batchSize })
+    });
+    
+    if (result && result.success) {
+        toast('Verification worker started', 'success');
+        refreshVerifyState();
+    } else {
+        toast(result ? result.error : 'Failed to start', 'error');
+    }
+}
+
+async function stopBgVerify() {
+    const result = await api('/verify-leads-background/stop', { method: 'POST' });
+    if (result && result.success) {
+        toast('Stopping worker...', 'info');
+        refreshVerifyState();
+    }
+}
+
+async function resetCheckpoint() {
+    if (!confirm('Are you sure? This will start verification from the very first lead again.')) return;
+    const result = await api('/verify-checkpoint/reset', { method: 'POST' });
+    if (result && result.success) {
+        toast('Checkpoint reset to 0', 'success');
+        refreshVerifyState();
+    }
+}
+
+// ── Init ─────────────────────────────────────────────
+async function init() {
+    try {
+        const h = await api('/health');
+        if (h && h.status === 'healthy') {
+            $('apiStatus').textContent = '✅ Connected';
+            $('apiStatus').className = 'status-ok';
+            refreshAll();
+            refreshVerifyState();
+            setInterval(refreshAll, 12000);
+        } else {
+            $('apiStatus').textContent = '❌ API Down';
+            $('apiStatus').className = 'status-err';
+        }
+    } catch {
+        $('apiStatus').textContent = '❌ Cannot reach API';
+        $('apiStatus').className = 'status-err';
+    }
+}
+
+// ── Tab Switching ───────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(this.dataset.tab).classList.add('active');
+        const id = this.dataset.tab;
+        if (id === 'tab-dashboard') refreshAll();
+        if (id === 'tab-leads') loadLeads();
+        if (id === 'tab-campaigns') loadCampaigns();
+        if (id === 'tab-jobs') renderJobs();
+        if (id === 'tab-verify') $('verifyEmailsInput').focus();
+    });
+});
+
+function switchTab(id) {
+    document.querySelector(`.tab[data-tab="${id}"]`).click();
+}
+
+// ── Platform switching ──────────────────────────────
+$('scrapePlatform').addEventListener('change', function() {
+    $('scrapeLinkedInOpts').style.display = this.value === 'linkedin' ? 'block' : 'none';
+    $('scrapeInstagramOpts').style.display = this.value === 'instagram' ? 'block' : 'none';
+    $('scrapeGoogleOpts').style.display = this.value === 'google' ? 'block' : 'none';
+    const ph = { linkedin: 'e.g. HR managers at SaaS companies Bangalore', instagram: 'fitness influencers', google: 'site:linkedin.com/in CEO fintech' };
+    $('scrapeQuery').placeholder = ph[this.value] || 'Search query';
+});
+
+// ── Dashboard ───────────────────────────────────────
+async function refreshAll() {
+    const stats = await api('/stats');
+    if (stats && stats.stats) {
+        const s = stats.stats;
+        $('stat-total').textContent = (s.total_leads || 0).toLocaleString();
+        $('stat-verified').textContent = (s.verified_leads || 0).toLocaleString();
+        $('stat-companies').textContent = (s.unique_companies || 0).toLocaleString();
+        $('stat-campaigns').textContent = (s.total_campaigns || 0).toLocaleString();
+        $('stat-total-sub').textContent = `${(s.contacted || 0)} contacted, ${(s.responses || 0)} replied`;
+        $('stat-verified-sub').textContent = `from ${(s.unique_companies || 0)} companies`;
+    }
+    loadRecentLeads();
+    checkActiveJobs();
+}
+
+async function loadRecentLeads() {
+    const data = await api('/leads?limit=8');
+    if (!data || !data.leads || !data.leads.length) { $('recentLeads').innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No leads yet</div></div>'; return; }
+    $('recentCount').textContent = data.count;
+
+    const rows = data.leads.map(l => `<tr>
+        <td>${escape(l.name)}</td>
+        <td>${escape(l.company)}</td>
+        <td>${escape(l.email||'-')}</td>
+        <td>${l.email_verified ? '<span class="badge bg-green">✅ Verified</span>' : '<span class="badge bg-yellow">⏳</span>'}</td>
+        <td style="font-size:11px;color:var(--text2)">${escape(l.source||'-')}</td>
+    </tr>`).join('');
+
+    $('recentLeads').innerHTML = `<div class="table-wrap"><table><tr><th>Name</th><th>Company</th><th>Email</th><th>Status</th><th>Source</th></tr>${rows}</table></div>`;
+}
+
+// ── Scrape ──────────────────────────────────────────
+async function startScrape() {
+    const platform = $('scrapePlatform').value;
+    const query = $('scrapeQuery').value.trim();
+    if (!query) { toast('Enter a search query', 'error'); return; }
+
+    $('scrapeBtn').disabled = true;
+    $('scrapeBtn').textContent = '⏳ Scraping...';
+    $('scrapeStatus').innerHTML = '<div class="job-card"><span>Starting... <span class="loader"></span></span></div>';
+
+    let payload = {};
+
+    if (platform === 'linkedin') {
+        payload = {
+            query: query,
+            max_results: parseInt($('scrapeMax').value) || 30,
+            campaign_name: $('scrapeCampaign').value || `LinkedIn_${new Date().toISOString().slice(0,10)}`
+        };
+        const result = await api('/generate-leads', { method: 'POST', body: JSON.stringify(payload) });
+        handleScrapeResult(result);
+    } else if (platform === 'instagram') {
+        const topic = $('scrapeInstaTopic').value || query;
+        const location = $('scrapeInstaLocation').value || '';
+        toast(`Instagram scraping requires browser login. Opening...`, 'info');
+        $('scrapeStatus').innerHTML = `<div class="job-card"><span>⚠️ Instagram scraping opens a browser — log in when prompted</span></div>`;
+        const result = await api('/scrape-instagram', {
+            method: 'POST',
+            body: JSON.stringify({
+                topic, location,
+                min_followers: parseInt($('scrapeInstaMin').value) || 0,
+                max_profiles: parseInt($('scrapeInstaMax').value) || 50
+            })
+        });
+        handleScrapeResult(result);
+    } else {
+        payload = {
+            query: query,
+            max_results: parseInt($('scrapeGoogleMax').value) || 30,
+            extract_emails: $('scrapeGoogleExtract').value === 'true'
+        };
+        const result = await api('/scrape-google', { method: 'POST', body: JSON.stringify(payload) });
+        handleScrapeResult(result);
+    }
+}
+
+function handleScrapeResult(result) {
+    $('scrapeBtn').disabled = false;
+    $('scrapeBtn').textContent = '🚀 Start Scraping';
+    if (result && result.job_id) {
+        $('scrapeStatus').innerHTML = `<div class="job-card"><span>✅ Job started: <strong>${result.job_id}</strong></span><span class="job-progress">Tracking <span class="loader"></span></span></div>`;
+        jobs[result.job_id] = { id: result.job_id, status: 'running' };
+        pollJob(result.job_id);
+        toast('Scrape job started!', 'success');
+    } else {
+        $('scrapeStatus').innerHTML = `<div class="job-card">❌ Failed: ${result ? result.error : 'Unknown error'}</div>`;
+        toast('Scrape failed', 'error');
+    }
+}
+
+// ── Lead Pool ───────────────────────────────────────
+function debounceLoad() { clearTimeout(debounceTimer); debounceTimer = setTimeout(loadLeads, 300); }
+
+async function loadLeads() {
+    const search = $('leadSearch').value;
+    const source = $('leadSource').value;
+    const verified = $('leadVerified').value;
+    const query = $('leadQuery').value;
+    const groupBy = $('leadGroupBy').value;
+
+    let url = '/leads?limit=1000';
+    if (verified === 'verified') url += '&verified=true';
+    const data = await api(url);
+    if (!data || !data.leads) { $('leadsTable').innerHTML = '<div class="empty">No data</div>'; $('leadCount').textContent = ''; return; }
+
+    let leads = data.leads;
+    if (search) { const s = search.toLowerCase(); leads = leads.filter(l => (l.name||'').toLowerCase().includes(s) || (l.company||'').toLowerCase().includes(s) || (l.email||'').toLowerCase().includes(s)); }
+    if (source) leads = leads.filter(l => l.source === source);
+    if (query) leads = leads.filter(l => l.search_query === query);
+
+    allLeads = leads;
+    $('leadCount').textContent = `${leads.length} leads`;
+
+    if (!leads.length) { $('leadsTable').innerHTML = '<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">No matching leads</div></div>'; return; }
+
+    let html = '<div class="table-wrap"><table><tr><th style="width:32px"><input type="checkbox" onchange="toggleAllLeads(this.checked)"></th><th>Name</th><th>Position</th><th>Company</th><th>Email</th><th>Verified</th><th>Source</th><th>Query</th></tr>';
+
+    if (groupBy === 'search_query') {
+        const groups = {};
+        leads.forEach(l => { const g = l.search_query || 'Other'; if (!groups[g]) groups[g] = []; groups[g].push(l); });
+        for (const [g, gl] of Object.entries(groups)) {
+            html += `<tr class="group-header"><td colspan="8">📁 ${escape(g)} <span class="badge bg-blue">${gl.length}</span></td></tr>`;
+            gl.forEach(l => { html += leadRow(l); });
+        }
+    } else if (groupBy === 'source') {
+        const groups = {};
+        leads.forEach(l => { const g = l.source || 'Other'; if (!groups[g]) groups[g] = []; groups[g].push(l); });
+        for (const [g, gl] of Object.entries(groups)) {
+            html += `<tr class="group-header"><td colspan="8">📁 ${escape(g)} <span class="badge bg-blue">${gl.length}</span></td></tr>`;
+            gl.forEach(l => { html += leadRow(l); });
+        }
+    } else if (groupBy === 'date') {
+        const groups = {};
+        leads.forEach(l => { const d = (l.created_at || '').slice(0,10) || 'Unknown'; if (!groups[d]) groups[d] = []; groups[d].push(l); });
+        for (const [d, gl] of Object.entries(groups).sort().reverse()) {
+            html += `<tr class="group-header"><td colspan="8">📁 ${d} <span class="badge bg-blue">${gl.length}</span></td></tr>`;
+            gl.forEach(l => { html += leadRow(l); });
+        }
+    } else {
+        leads.forEach(l => { html += leadRow(l); });
+    }
+
+    html += '</table></div>';
+    $('leadsTable').innerHTML = html;
+    updateSelectionUI();
+}
+
+function leadRow(l) {
+    const checked = selectedLeads.has(l.id) ? 'checked' : '';
+    return `<tr class="${checked ? 'selected' : ''}">
+        <td><input type="checkbox" ${checked} onchange="toggleLead(${l.id}, this.checked)"></td>
+        <td>${escape(l.name)}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escape((l.position||'').substring(0,35))}</td>
+        <td>${escape(l.company)}</td>
+        <td>${escape(l.email||'-')}</td>
+        <td>${l.email_verified ? '<span class="badge bg-green">✅</span>' : '<span class="badge bg-yellow">❌</span>'}</td>
+        <td style="font-size:11px">${escape(l.source||'-')}</td>
+        <td style="font-size:11px;color:var(--text2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escape(l.search_query||'')}</td>
+    </tr>`;
+}
+
+function toggleLead(id, checked) {
+    if (checked) selectedLeads.add(id); else selectedLeads.delete(id);
+    updateSelectionUI();
+    // Visual update
+    document.querySelectorAll('#leadsTable tr').forEach(tr => {
+        const cb = tr.querySelector('input[type=checkbox]');
+        if (cb && cb.value !== 'on') {
+            const rowId = parseInt(tr.querySelector('input[type=checkbox]').getAttribute('onchange')?.match(/\d+/)?.[0]);
+            if (rowId === id) tr.classList.toggle('selected', checked);
+        }
+    });
+}
+
+function toggleAllLeads(checked) {
+    allLeads.forEach(l => { if (checked) selectedLeads.add(l.id); else selectedLeads.delete(l.id); });
+    updateSelectionUI();
+    document.querySelectorAll('#leadsTable tr').forEach(tr => tr.classList.toggle('selected', checked));
+}
+
+function clearSelection() { selectedLeads.clear(); updateSelectionUI(); loadLeads(); }
+
+function updateSelectionUI() {
+    const toolbar = $('leadsToolbar');
+    const count = selectedLeads.size;
+    if (count > 0) {
+        toolbar.style.display = 'block';
+        $('selectedCount').textContent = `${count} selected`;
+    } else {
+        toolbar.style.display = 'none';
+    }
+}
+
+function sendSelectedToCampaign() {
+    if (selectedLeads.size === 0) return;
+    const ids = [...selectedLeads];
+    // Store for campaign form
+    window._campaignSelectedIds = ids;
+    $('campRecipientType').value = 'selected';
+    toggleCampRecipientType();
+    const count = allLeads.filter(l => ids.includes(l.id)).length;
+    $('campRecipientCount').textContent = `${count} selected leads ready`;
+    switchTab('tab-campaigns');
+    showNewCampaignForm();
+}
+
+async function exportSelectedCSV() {
+    const ids = [...selectedLeads];
+    if (ids.length === 0) { toast('Select leads first', 'error'); return; }
+    window.open(`${API}/export-csv?ids=${ids.join(',')}`, '_blank');
+}
+
+// ── Campaigns ───────────────────────────────────────
+async function loadCampaigns() {
+    const data = await api('/campaigns');
+    if (!data || !data.campaigns || !data.campaigns.length) { $('campaignsList').innerHTML = '<div class="empty"><div class="empty-icon">✉️</div><div class="empty-text">No campaigns yet. Create one to get started.</div></div>'; return; }
+    $('campaignsList').innerHTML = '<div class="table-wrap"><table><tr><th>Name</th><th>Subject</th><th>Leads</th><th>Verified</th><th>Created</th><th>Status</th></tr>' +
+        data.campaigns.map(c => `<tr>
+            <td><strong>${escape(c.name)}</strong></td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escape(c.subject||c.search_query||'')}</td>
+            <td>${c.total_leads || 0}</td>
+            <td>${c.verified_leads || 0}</td>
+            <td>${new Date(c.created_at).toLocaleDateString()}</td>
+            <td><span class="badge ${c.status === 'active' ? 'bg-green' : 'bg-yellow'}">${c.status || 'draft'}</span></td>
+        </tr>`).join('') + '</table></div>';
+}
+
+function showNewCampaignForm() {
+    $('campaignForm').style.display = 'block';
+    $('campaignsList').style.display = 'none';
+    $('campaignFormTitle').textContent = 'New Email Campaign';
+    loadCampaignQueries();
+
+    // If coming from lead selection
+    if (window._campaignSelectedIds && window._campaignSelectedIds.length) {
+        $('campRecipientType').value = 'selected';
+        toggleCampRecipientType();
+        $('campRecipientCount').textContent = `${allLeads.filter(l => window._campaignSelectedIds.includes(l.id)).length} selected leads`;
+    }
+}
+
+function cancelCampaignForm() {
+    $('campaignForm').style.display = 'none';
+    $('campaignsList').style.display = 'block';
+    window._campaignSelectedIds = null;
+}
+
+function toggleCampRecipientType() {
+    const type = $('campRecipientType').value;
+    $('campQueryFilter').style.display = type === 'by_query' ? 'inline-block' : 'none';
+    $('campSourceFilter').style.display = type === 'by_source' ? 'inline-block' : 'none';
+    if (type === 'by_query') loadCampaignQueries();
+}
+
+async function loadCampaignQueries() {
+    const data = await api('/leads?limit=1000');
+    if (!data || !data.leads) return;
+    const queries = [...new Set(data.leads.filter(l => l.email_verified).map(l => l.search_query).filter(Boolean))];
+    $('campQueryFilter').innerHTML = '<option value="">Select query...</option>' + queries.map(q => `<option value="${escape(q)}">${escape(q)}</option>`).join('');
+}
+
+function fillTemplate(type) {
+    if (type === 'introduction') {
+        $('campSubject').value = 'Excited to connect — {{name}} from {{company}}';
+        $('campBody').value = `<p>Hi {{name}},</p><p>I came across your profile and was impressed by your work at {{company}}.</p><p>I specialise in helping businesses like {{company}} improve their workflow through automation. Would you be open to a quick chat this week?</p><p>Best,<br>Your Name</p>`;
+    } else if (type === 'followup') {
+        $('campSubject').value = 'Following up — {{name}}';
+        $('campBody').value = `<p>Hi {{name}},</p><p>I wanted to follow up on my previous message. I believe there could be a great opportunity for {{company}} to streamline operations.</p><p>Would 15 minutes this week work for a quick call?</p><p>Best,<br>Your Name</p>`;
+    }
+    // Show preview
+    $('templatePreview').style.display = 'block';
+    $('templatePreview').textContent = `Subject: ${$('campSubject').value}\n\n${$('campBody').value.replace(/<[^>]+>/g, '')}`;
+}
+
+async function sendCampaign() {
+    const name = $('campName').value || `Campaign_${new Date().toISOString().slice(0,10)}`;
+    const subject = $('campSubject').value;
+    const body = $('campBody').value;
+    const fromName = $('campFrom').value;
+    const replyTo = $('campReplyTo').value;
+    const recipientType = $('campRecipientType').value;
+
+    if (!subject || !body) { toast('Subject and body are required', 'error'); return; }
+
+    let leadSelection = { type: recipientType };
+    if (recipientType === 'by_query') {
+        leadSelection.query = $('campQueryFilter').value;
+        if (!leadSelection.query) { toast('Select a search query', 'error'); return; }
+    } else if (recipientType === 'by_source') {
+        leadSelection.source = $('campSourceFilter').value;
+    } else if (recipientType === 'selected') {
+        if (!window._campaignSelectedIds || !window._campaignSelectedIds.length) { toast('No leads selected', 'error'); return; }
+        leadSelection.type = 'by_ids';
+        leadSelection.leadIds = window._campaignSelectedIds;
+    }
+
+    $('sendCampBtn').disabled = true;
+    $('sendCampBtn').textContent = '⏳ Sending...';
+    $('campStatus').innerHTML = '<div class="job-card"><span>Starting... <span class="loader"></span></span></div>';
+
+    const result = await api('/send-smtp-campaign', {
+        method: 'POST',
+        body: JSON.stringify({
+            subject, htmlBody: body, fromName, replyTo,
+            campaignName: name, leadSelection
+        })
+    });
+
+    $('sendCampBtn').disabled = false;
+    $('sendCampBtn').textContent = '✉️ Send Campaign';
+
+    if (result && result.job_id) {
+        $('campStatus').innerHTML = `<div class="job-card"><span>✅ Job started: <strong>${result.job_id}</strong></span><span class="job-progress">Tracking <span class="loader"></span></span></div>`;
+        jobs[result.job_id] = { id: result.job_id, status: 'running' };
+        pollJob(result.job_id);
+        toast(`${result.message || 'Campaign sending!'}`, 'success');
+    } else {
+        $('campStatus').innerHTML = `<div class="job-card">❌ Failed: ${result ? result.error : 'Unknown error'}</div>`;
+        toast('Send failed', 'error');
+    }
+}
+
+// ── Job Polling ─────────────────────────────────────
+async function pollJob(jobId) {
+    for (let i = 0; i < 600; i++) {
+        const data = await api(`/job-status/${jobId}`);
+        if (!data || !data.job) break;
+        jobs[jobId] = data.job;
+        renderJobs();
+        if (data.job.status === 'completed' || data.job.status === 'failed') {
+            if (data.job.status === 'completed') {
+                toast('✅ Job completed!', 'success');
+                loadLeads();
+                loadCampaigns();
+                refreshAll();
+                if (data.job.results && data.job.results.emails_queued) {
+                    const s = document.querySelector('#campStatus, #scrapeStatus, #emailStatus');
+                    if (s) s.innerHTML = `<div class="job-card">✅ Done — ${data.job.results.emails_queued} emails queued in <strong>${escape(data.job.results.campaign_name||'')}</strong></div>`;
+                }
+            } else {
+                toast(`❌ Job failed: ${data.job.error || 'Unknown error'}`, 'error');
+            }
+            renderJobs();
+            return;
+        }
+        await new Promise(r => setTimeout(r, 2500));
+    }
+}
+
+async function checkActiveJobs() {
+    for (const [id, job] of Object.entries(jobs)) {
+        if (job.status === 'running') pollJob(id);
+    }
+    renderJobs();
+}
+
+function renderJobs() {
+    const entries = Object.values(jobs);
+    if (!entries.length) { $('jobsList').innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No activity yet</div></div>'; return; }
+
+    const recent = entries.slice().reverse().slice(0, 50);
+    $('jobsList').innerHTML = recent.map(j => {
+        const icon = j.status === 'completed' ? '✅' : j.status === 'failed' ? '❌' : '🔄';
+        const progress = j.progress || j.status || '';
+        const error = j.error ? ` — ${escape(j.error)}` : '';
+        return `<div class="job-card"><span>${icon} <strong>${escape(j.id||'')}</strong> ${error ? `<span style="color:var(--danger)">${error}</span>` : ''}</span><span class="job-progress">${progress} ${j.status === 'running' ? '<span class="loader"></span>' : ''}</span></div>`;
+    }).join('');
+}
+
+// ── Start ────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+playwright
+psycopg2-binary==2.9.9
+dnspython==2.4.2
+aiohttp==3.9.1
+flask==3.0.0
+flask-cors==4.0.0

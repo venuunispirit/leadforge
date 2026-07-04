@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""
+LinkedIn Lead Generation Automation System
+Implements the complete workflow from the flowchart
+"""
+
+import asyncio
+import re
+import smtplib
+import dns.resolver
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from playwright.async_api import async_playwright
+from datetime import datetime
+import csv
+import json
+from typing import List, Dict, Optional
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import time
+
+class LinkedInLeadGenerator:
+    """Main class for LinkedIn lead generation automation"""
+    
+    def __init__(self, db_config: Dict[str, str]):
+        """
+        Initialize the lead generator
+        
+        Args:
+            db_config: PostgreSQL database configuration
+        """
+        self.db_config = db_config
+        self.conn = None
+        self.decision_maker_titles = [
+            'CEO', 'Chief Executive Officer',
+            'CFO', 'Chief Financial Officer',
+            'CMO', 'Chief Marketing Officer',
+            'CTO', 'Chief Technology Officer',
+            'Founder', 'Co-Founder',
+            'President', 'Vice President', 'VP',
+            'Director', 'Head of'
+        ]
+        
+    def connect_db(self):
+        """Connect to PostgreSQL database"""
+        self.conn = psycopg2.connect(**self.db_config)
+        self.create_tables()
+        
+    def create_tables(self):
+        """Create necessary database tables"""
+        with self.conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS leads (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255),
+                    position VARCHAR(255),
+                    company VARCHAR(255),
+                    linkedin_url TEXT,
+                    company_website TEXT,
+                    email VARCHAR(255),
+                    email_verified BOOLEAN DEFAULT FALSE,
+                    verification_status VARCHAR(50),
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    contacted BOOLEAN DEFAULT FALSE,
+                    contact_date TIMESTAMP,
+                    response BOOLEAN DEFAULT FALSE,
+                    notes TEXT
+                )
+            """)
+            
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS campaigns (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255),
+                    search_query TEXT,
+                    total_leads INTEGER DEFAULT 0,
+                    verified_leads INTEGER DEFAULT 0,
+                    contacted INTEGER DEFAULT 0,
+                    responses INTEGER DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    status VARCHAR(50) DEFAULT 'active'
+                )
+            """)
+            
+            self.conn.commit()
+            
+    async def google_linkedin_search(self, query: str, max_results: int = 50) -> List[str]:
+        """
+        Step 02: Google search for LinkedIn profiles
+        
+        Args:
+            query: User input (e.g., "Find CFOs in SaaS companies in India")
+            max_results: Maximum number of results to collect
+            
+        Returns:
+            List of LinkedIn profile URLs
+        """
+        print(f"🔍 Step 02: Searching Google for LinkedIn profiles...")
+        print(f"   Query: {query}")
+        
+        # Convert natural language to Google search query
+        search_query = f'site:linkedin.com/in {query}'
+        
+        linkedin_urls = []
+        
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=False)
+            page = await browser.new_page()
+            
+            # Add user-agent to look more like a real browser
+            await page.set_extra_http_headers({
+                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            })
+            
+            try:
+                # First, login to LinkedIn
+                print("   🔐 Opening LinkedIn login page...")
+                await page.goto('https://www.linkedin.com/login')
+                await page.wait_for_timeout(3000)
+                
+                print("   ⚠️  Please login manually in the browser window!")
+                print("   📧 Enter your email and password, then wait...")
+                print("   ⏳ You have 60 seconds to complete login...")
+                await asyncio.sleep(60)
+                
+                print("   ✅ Proceeding to Google search...")
+                
+                # Google search
+                await page.goto(f'https://www.google.com/search?q={search_query}')
+                
+                print("   ⏳ If you see CAPTCHA, solve it now. Waiting 30 seconds...")
+                await asyncio.sleep(30)
+                
+                # Take a screenshot to debug
+                await page.screenshot(path='debug_screenshot.png')
+                print("   📸 Screenshot saved as debug_screenshot.png")
+                
+                await page.wait_for_timeout(2000)
+                
+                # Extract LinkedIn profile URLs
+                links = await page.query_selector_all('a')
+                for link in links:
+                    href = await link.get_attribute('href')
+                    if href and 'linkedin.com/in/' in href:
+                        # Clean URL
+                        clean_url = href.split('&')[0].replace('/url?q=', '')
+                        if clean_url.startswith('http') and clean_url not in linkedin_urls:
+                            linkedin_urls.append(clean_url)
+                            if len(linkedin_urls) >= max_results:
+                                break
+                                
+            finally:
+                await browser.close()
+                
+        print(f"   ✅ Found {len(linkedin_urls)} LinkedIn profiles")
+        return linkedin_urls
+        
+    async def scrape_linkedin_profiles(self, urls: List[str], page=None) -> List[Dict]:
+        """
+        Step 03: Playwright scraper (free)
+        Extract name, role, company from LinkedIn public pages
+        
+        Args:
+            urls: List of LinkedIn profile URLs
+            
+        Returns:
+            List of profile data dictionaries
+        """
+        print(f"\n📋 Step 03: Scraping LinkedIn profiles...")
+        profiles = []
+        
+        # Using the same browser session from Google search
+        if page is None:
+            print("   ⚠️  No browser session provided, opening new one...")
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(headless=False)
+                page = await browser.new_page()
+        
+            for idx, url in enumerate(urls, 1):
+                try:
+                    page = await context.new_page()
+                    await page.goto(url, wait_until='networkidle', timeout=30000)
+                    await page.wait_for_timeout(2000)
+                    
+                    # Extract profile data from public LinkedIn page
+                    profile_data = await page.evaluate("""
+                        () => {
+                            const getName = () => {
+                                const selectors = [
+                                    'h1.text-heading-xlarge',
+                                    'h1[class*="inline"]',
+                                    '.pv-text-details__left-panel h1'
+                                ];
+                                for (let selector of selectors) {
+                                    const el = document.querySelector(selector);
+                                    if (el) return el.textContent.trim();
+                                }
+                                return '';
+                            };
+                            
+                            const getPosition = () => {
+                                const selectors = [
+                                    '.text-body-medium.break-words',
+                                    'div[class*="headline"]',
+                                    '.pv-text-details__left-panel .text-body-medium'
+                                ];
+                                for (let selector of selectors) {
+                                    const el = document.querySelector(selector);
+                                    if (el) return el.textContent.trim();
+                                }
+                                return '';
+                            };
+                            
+                            return {
+                                name: getName(),
+                                position: getPosition()
+                            };
+                        }
+                    """)
+                    
+                    if profile_data['name']:
+                        # Extract company from position (usually "Title at Company")
+                        company = ''
+                        if ' at ' in profile_data['position']:
+                            company = profile_data['position'].split(' at ')[-1].strip()
+                        
+                        profiles.append({
+                            'name': profile_data['name'],
+                            'position': profile_data['position'],
+                            'company': company,
+                            'linkedin_url': url
+                        })
+                        
+                        print(f"   [{idx}/{len(urls)}] ✅ {profile_data['name']} - {profile_data['position']}")
+                    else:
+                        print(f"   [{idx}/{len(urls)}] ⚠️  Could not extract data from {url}")
+                    
+                    await page.close()
+                    await asyncio.sleep(1)  # Rate limiting
+                    
+                except Exception as e:
+                    print(f"   [{idx}/{len(urls)}] ❌ Error scraping {url}: {str(e)}")
+                    
+            await browser.close()
+            
+        print(f"   ✅ Successfully scraped {len(profiles)} profiles")
+        return profiles
+        
+    def filter_decision_makers(self, profiles: List[Dict]) -> List[Dict]:
+        """
+        Step 04: Position filter system
+        Keep only: CEO, CFO, CMO, Founder, CTO, etc.
+        
+        Args:
+            profiles: List of profile dictionaries
+            
+        Returns:
+            Filtered list of decision makers only
+        """
+        print(f"\n🎯 Step 04: Filtering for decision makers...")
+        decision_makers = []
+        
+        for profile in profiles:
+            position = profile['position'].upper()
+            
+            # Check if position matches decision maker titles
+            is_decision_maker = any(
+                title.upper() in position 
+                for title in self.decision_maker_titles
+            )
+            
+            if is_decision_maker:
+                decision_makers.append(profile)
+                print(f"   ✅ {profile['name']} - {profile['position']}")
+            else:
+                print(f"   ❌ {profile['name']} - {profile['position']} (filtered out)")
+                
+        print(f"   ✅ {len(decision_makers)} decision makers found")
+        return decision_makers
+        
+    async def find_company_websites(self, profiles: List[Dict]) -> List[Dict]:
+        """
+        Step 05: Company website finder
+        Search for company website using Google
+        
+        Args:
+            profiles: List of profile dictionaries
+            
+        Returns:
+            Profiles with company_website field added
+        """
+        print(f"\n🌐 Step 05: Finding company websites...")
+        
+        # Using the same browser session from Google search
+        if page is None:
+            print("   ⚠️  No browser session provided, opening new one...")
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(headless=False)
+                page = await browser.new_page()
+        
