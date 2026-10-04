@@ -13,6 +13,7 @@ import {
   MapPin,
   Store,
   Palette,
+  Link2,
 } from 'lucide-react';
 
 const menuItems = [
@@ -24,6 +25,7 @@ const menuItems = [
   { path: '/business', label: 'Business', icon: Store, group: 'Scrapers' },
   { path: '/database', label: 'Lead Database', icon: Database, group: 'Tools' },
   { path: '/verification', label: 'Verification', icon: ShieldCheck, group: 'Tools' },
+  { path: '/backlinks', label: 'Backlink Creator', icon: Link2, group: 'Tools' },
   { path: '/campaigns', label: 'Campaigns', icon: Send, group: 'Outreach' },
   { path: '/settings', label: 'Settings', icon: Settings, group: 'System' },
   { path: '/logs', label: 'System Logs', icon: ListChecks, group: 'System' },

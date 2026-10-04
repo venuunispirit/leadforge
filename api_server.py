@@ -14,6 +14,7 @@ from psycopg2.extras import RealDictCursor
 from linkedin_lead_gen import LinkedInLeadGenerator
 from maps_scraper import expand_search as maps_expand_search
 from business_scraper import BusinessScraper, parse_gmaps_url, suggest_sources
+from backlink_engine import analyze_site
 import threading
 import urllib.request
 import urllib.error
@@ -516,6 +517,24 @@ def catch_all(path):
     if os.path.exists(file_path):
         return send_file(file_path)
     return send_file('frontend/dist/index.html')
+
+
+@app.route('/api/backlink-creator', methods=['POST'])
+def backlink_creator():
+    try:
+        data = request.json or {}
+        url = (data.get('url') or '').strip()
+        if not url:
+            return jsonify({'success': False, 'error': 'URL is required'}), 400
+        if not check_rate_limit('backlink-creator', 10):
+            return jsonify({'success': False, 'error': 'Rate limit exceeded'}), 429
+        analysis = analyze_site(url)
+        log_event('info', f'Backlink analysis done for {analysis["url"]}')
+        return jsonify({'success': True, 'analysis': analysis})
+    except urllib.error.URLError as e:
+        return jsonify({'success': False, 'error': f'Could not fetch URL: {e.reason}'}), 400
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 @app.route('/api/health', methods=['GET'])

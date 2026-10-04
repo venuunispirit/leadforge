@@ -12,6 +12,7 @@ import Verification from './pages/Verification';
 import Campaigns from './pages/Campaigns';
 import Settings from './pages/Settings';
 import Logs from './pages/Logs';
+import BacklinkCreator from './pages/BacklinkCreator';
 import { useData } from './context/DataContext';
 import { api } from './utils/api';
 
@@ -53,6 +54,7 @@ export default function App() {
             />
           }
         />
+        <Route path="/backlinks" element={<BacklinkCreator />} />
         <Route path="/verification" element={<Verification verifyState={verifyState} onJob={onJob} />} />
         <Route
           path="/campaigns"
